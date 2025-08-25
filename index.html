@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Porsche Style | Premium Avtosalon</title>
+  <!-- Barchasi bitta HTML faylda: CSS + JS shu yerda -->
+  <style>
+    :root{
+      --bg:#0b0b0c; /* asosiy fon */
+      --card:#121214;
+      --gold:#d4af37;
+      --muted:#b5b5b5;
+      --text:#f2f2f2;
+      --accent:#ffffff;
+      --danger:#ff4d4f;
+      --ok:#2ecc71;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;scroll-behavior:smooth}
+    a{color:inherit;text-decoration:none}
+    img{max-width:100%;display:block}
+
+    /* Navbar */
+    .nav{position:sticky;top:0;z-index:50;background:rgba(11,11,12,.7);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.08)}
+    .nav .wrap{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:12px 18px}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.5px}
+    .logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#222,#555);display:grid;place-items:center;box-shadow:var(--shadow);}
+    .logo span{font-weight:900;color:var(--gold)}
+    .nav a.btn{padding:10px 16px;border:1px solid rgba(255,255,255,.14);border-radius:999px}
+    .nav a.btn.gold{border-color:transparent;background:var(--gold);color:#111;font-weight:700}
+
+    .links{display:flex;gap:14px;align-items:center}
+    .menu-btn{display:none}
+
+    /* Hero */
+    .hero{position:relative;min-height:72vh;display:grid;place-items:center;overflow:hidden;border-bottom:1px solid rgba(255,255,255,.06)}
+    .hero::before{content:"";position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1542362567-b07e54358753?q=80&w=1920&auto=format&fit=crop') center/cover no-repeat;filter:contrast(1.05) brightness(.55)}
+    .hero .inner{position:relative;z-index:1;text-align:center;max-width:900px;padding:48px 16px}
+    .hero h1{font-size:clamp(28px,5vw,56px);margin:0 0 8px 0;line-height:1.05}
+    .hero p{color:var(--muted);font-size:clamp(14px,2.3vw,18px)}
+    .cta{margin-top:22px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+    .btn{padding:12px 18px;border-radius:12px;border:1px solid rgba(255,255,255,.14);transition:.25s ease;display:inline-flex;gap:8px;align-items:center}
+    .btn:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+    .btn.gold{background:var(--gold);color:#111;border-color:transparent;font-weight:700}
+
+    /* Sections */
+    section{max-width:1200px;margin:0 auto;padding:56px 18px}
+    .section-title{font-size:clamp(22px,3.5vw,32px);margin:0 0 18px 0}
+    .muted{color:var(--muted)}
+
+    /* Models grid */
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+    .card{grid-column:span 4;background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+    .card .img{aspect-ratio:16/9;overflow:hidden}
+    .card .img img{width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
+    .card:hover .img img{transform:scale(1.07)}
+    .card .body{padding:16px}
+    .badge{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(212,175,55,.1);color:var(--gold);border:1px solid rgba(212,175,55,.3);font-size:12px;margin-bottom:8px}
+    .price{margin-left:auto;font-weight:800}
+    .row{display:flex;gap:10px;align-items:center}
+
+    /* Carousel */
+    .carousel{position:relative;border-radius:var(--radius);overflow:hidden;border:1px solid rgba(255,255,255,.06);box-shadow:var(--shadow)}
+    .slides{display:flex;transition:transform .6s ease}
+    .slide{min-width:100%;height:380px;background:#111;display:grid;place-items:end;position:relative}
+    .slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:contrast(1.1)}
+    .slide .caption{position:relative;z-index:1;background:linear-gradient(180deg,transparent,rgba(0,0,0,.75));width:100%;padding:18px}
+    .dots{display:flex;gap:8px;justify-content:center;margin-top:10px}
+    .dot{width:10px;height:10px;border-radius:999px;border:1px solid rgba(255,255,255,.5);cursor:pointer}
+    .dot.active{background:var(--gold);border-color:var(--gold)}
+
+    /* Registration modal */
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:100}
+    .modal.show{display:flex}
+    .modal-card{width:min(560px,96vw);background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+    .modal-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid rgba(255,255,255,.06)}
+    .modal-body{padding:18px}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    label{font-size:13px;color:var(--muted)}
+    input,select{width:100%;padding:12px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#0f0f11;color:var(--text);outline:none}
+    .hint{font-size:12px;color:var(--muted)}
+    .err{font-size:12px;color:var(--danger);margin-top:6px;display:none}
+    .ok{font-size:12px;color:var(--ok);margin-top:6px;display:none}
+
+    .toast{position:fixed;right:16px;bottom:16px;background:#111;border:1px solid rgba(255,255,255,.12);padding:12px 14px;border-radius:14px;box-shadow:var(--shadow);display:none;z-index:150}
+    .toast.show{display:block}
+
+    /* Contact */
+    .contact{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+    textarea{width:100%;min-height:120px;padding:12px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#0f0f11;color:var(--text);resize:vertical}
+
+    /* Footer */
+    footer{padding:28px 18px;border-top:1px solid rgba(255,255,255,.06);text-align:center;color:#9a9a9a}
+
+    /* Responsive */
+    @media (max-width: 960px){
+      .card{grid-column:span 6}
+      .contact{grid-template-columns:1fr}
+    }
+    @media (max-width: 680px){
+      .card{grid-column:span 12}
+      .links{display:none}
+      .menu-btn{display:inline-flex;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:8px 10px}
+      .mobile-menu{display:none}
+      .mobile-menu.open{display:block;border-top:1px solid rgba(255,255,255,.08);padding:8px 18px 14px 18px;background:rgba(0,0,0,.25)}
+      .mobile-menu a{display:block;padding:10px 0;border-bottom:1px dashed rgba(255,255,255,.08)}
+      .mobile-menu a:last-child{border-bottom:none}
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="nav">
+    <div class="wrap">
+      <div class="brand">
+        <div class="logo"><span>PS</span></div>
+        <div>Porsche Style</div>
+     
+      <button class="menu-btn" id="menuBtn">≡</button>
+    </div>
+    <div class="mobile-menu" id="mobileMenu">
+    <button>  <a href="#home">Bosh sahifa</a></button>
+    <button>  <a href="#models">Modellar</a></button>
+     <button> <a href="#gallery">Galereya</a></button>
+     <button> <a href="#contact">Aloqa</a></button>
+     <button> <a href="#" id="openRegMobile">Ro'yxatdan o'tish</a></button>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header class="hero" id="home">
+    <div class="inner">
+      <h1>Porsche ruhini his eting</h1>
+      <p>Sport avtomobillari, zamonaviy texnologiyalar va premium servis — barchasi bir joyda.</p>
+      <div class="cta">
+        <a href="#models" class="btn gold">Modellarni ko'rish</a>
+        <a href="#gallery" class="btn">Galereyaga o'tish</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Models -->
+  <section id="models">
+    <h2 class="section-title">Mashhur modellar</h2>
+    <p class="muted">Siz uchun eng yaxshi konfiguratsiyalar.</p>
+    <div class="grid" style="margin-top:16px">
+      <!-- Card 1 -->
+      <article class="card">
+        <div class="img"><img src="https://images.unsplash.com/photo-1619767886558-efdc259cde1a?q=80&w=1600&auto=format&fit=crop" alt="Porsche 911" loading="lazy"></div>
+        <div class="body">
+          <span class="badge">911 Carrera</span>
+          <div class="row"><strong>420 ot kuchi</strong><span class="muted">|</span><span>0-100: 4.2s</span><span class="price">$106,000+</span></div>
+        </div>
+      </article>
+      <!-- Card 2 -->
+      <article class="card">
+        <div class="img"><img src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?q=80&w=1600&auto=format&fit=crop" alt="Taycan" loading="lazy"></div>
+        <div class="body">
+          <span class="badge">Taycan</span>
+          <div class="row"><strong>Elektr</strong><span class="muted">|</span><span>WLTP 400+ km</span><span class="price">$90,000+</span></div>
+        </div>
+      </article>
+      <!-- Card 3 -->
+      <article class="card">
+        <div class="img"><img src="https://avatars.mds.yandex.net/get-mpic/2009321/img_id8706508793619983624.jpeg/orig" alt="Cayenne" loading="lazy"></div>
+        <div class="body">
+          <span class="badge">Cayenne</span>
+          <div class="row"><strong>Premium SUV</strong><span class="muted">|</span><span>AWD</span><span class="price">$79,000+</span></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Gallery / Carousel -->
+  <section id="gallery">
+    <h2 class="section-title">Galereya</h2>
+    <p class="muted">Sevimli kadrlar.</p>
+    <div class="carousel" aria-label="Rasmlar karuseli">
+      <div class="slides" id="slides">
+        <div class="slide">
+          <img src="https://avatars.mds.yandex.net/i?id=3b82072bd063604f572a5c13a6d16495_l-5220447-images-thumbs&n=13" alt="Track">
+          <div class="caption"><strong>Track Day</strong><div class="muted">Dinamik va nazorat.</div></div>
+        </div>
+        <div class="slide">
+          <img src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?q=80&w=1920&auto=format&fit=crop" alt="Interior">
+          <div class="caption"><strong>Salon</strong><div class="muted">Minimalizm va sifat.</div></div>
+        </div>
+        <div class="slide">
+          <img src="https://yandex-images.clstorage.net/IYne55096/80a550gI/rbyhKByyM4GwqZ14PbiILvWhu6c8s2g28Jwo9Fy6Mic93TMmo4oSHA9vkTyQDGy4yeKIA5K3m8FdJ7af4g7oKQiIlEx5loZlwKnMPI0cSY40oO9m6II8F2DcXWSc2eRQv5o1sQCd9S7IjlQMNUwdbG3DnpUjl-xS6MOieJLNX3wdvwEZPlIgh6D6ny_cGZgfJwK_Fp5xfkVVXihR2bqlsY25hBDT7-fv-g_UriQd30neQCw2BKctYThhw8vjHH6cjP8ze_8BAIWSCtxvvMsJnoRyHucuIK6GFO5aA7q7tWD_uESBUTxFLuid1t3GXOyJDbG_VDclbtHaYlKLQx7t7R4OYdue00OUcyvtXXybCixFEPxVjgDPVgWu2BHr-IfQLLrVYuCv5537X1cOdBx-mJ9z36bmlcwTmEPDiqOfDOxO7FK6HYGSdAALvW4fSgp_J1KNN05CnvVXTYnzSPgFwF0rBxFRr1cc-_0U_eVsXMn_0m5EdhTfUGmggfkhry5NDw3TeE4QI5fQWy4ffDipvPfhPSZfw05Ul9740fjLtSGs20URUV3EHgrN9zwWPq_pnhJcNjXH_nG6oFG6Eo99f22PM6ssYdPWY_m93H7bqW0Uwv33zdG8VXcsWePZuvfRzdiXE0FeRE3bPZWd5K5tqp7B38QFp67hmWNy6WDcnZ6uryJ7PQGCFULrbG6taHoMhxMdNu7TXAdGXxjD66mX4Q6ZZmMzTwetaA82bFe-Hfjss_xUxbdtYFiQQIrTLQxNHU-yu06x8NeT6Mz8_Dn77PbjX7f-sJyHxm_5IWkLdMO9W3XRUe31_BssVWwl3n6LrhGNdbQFL4B4grGKU11M3V8tUWnPs7P3cEsvz5y7yNzXwr3VzLCP9ub8OMEK2tdjvTl24sOeRY4I_xaMRZ0uWk4D_eeU5z-xmnAC6tC-vY4fj6Gr7gKQNkEYTX2cajrt9dBvJS7CbiR1PIsQu5gH4" alt="City">
+          <div class="caption"><strong>Shahar</strong><div class="muted">Har kuni — sport.</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="dots" id="dots" aria-label="Slayd indikatorlari"></div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact">
+    <h2 class="section-title">Aloqa</h2>
+    <p class="muted">Savollaringiz bormi? Xabar yuboring.</p>
+    <div class="contact">
+      <form id="contactForm">
+        <div class="grid-2">
+          <div>
+            <label>Ism</label>
+            <input type="text" id="cName" placeholder="Ismingiz" required>
+          </div>
+          <div>
+            <label>Telefon</label>
+            <input type="tel" id="cPhone" placeholder="90 123 45 67" required>
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <label>Xabar</label>
+          <textarea id="cMsg" placeholder="Xabaringiz..."></textarea>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:10px;align-items:center">
+          <button type="submit" class="btn gold">Yuborish</button>
+          <span class="hint">Biz odatda 24 soat ichida javob beramiz.</span>
+        </div>
+      </form>
+      <div>
+        <div class="card" style="height:100%">
+          <div class="body">
+            <h3 style="margin-top:0">Ofis manzili</h3>
+            <p class="muted">Toshkent, Yakkasaroy tumani, Premium Avtosalon markazi.</p>
+            <p class="muted">Ish vaqti: Du-Yak 09:00–20:00</p>
+            <div style="margin-top:12px" class="hint">* Demo xarita o'rniga matn. Istasangiz Google Map iframe qo'shamiz.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    © <span id="year"></span> Porsche Style Demo. Barcha huquqlar himoyalangan.
+  </footer>
+
+  <!-- Registration Modal -->
+  <div class="modal" id="regModal" aria-hidden="true" role="dialog">
+    <div class="modal-card" role="document">
+      <div class="modal-head">
+        <strong>Ro'yxatdan o'tish</strong>
+        <button class="btn" id="closeReg">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="regForm" novalidate>
+          <div class="grid-2">
+            <div>
+              <label>Ism</label>
+              <input type="text" id="firstName" placeholder="Ali" required>
+              <div class="err" id="errFirst">Ism kiriting.</div>
+            </div>
+            <div>
+              <label>Familiya</label>
+              <input type="text" id="lastName" placeholder="Valiyev" required>
+              <div class="err" id="errLast">Familiya kiriting.</div>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:12px">
+            <div>
+              <label>Email</label>
+              <input type="email" id="email" placeholder="you@example.com" required>
+              <div class="err" id="errEmail">Email noto'g'ri.</div>
+            </div>
+            <div>
+              <label>Telefon</label>
+              <input type="tel" id="phone" placeholder="90 123 45 67" required>
+              <div class="err" id="errPhone">Telefon kiriting.</div>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:12px">
+            <div>
+              <label>Parol</label>
+              <input type="password" id="password" placeholder="Kamida 6 ta belgi" required>
+              <div class="err" id="errPass">Parol kamida 6 ta belgi bo'lsin.</div>
+            </div>
+            <div>
+              <label>Parol (tasdiq)</label>
+              <input type="password" id="confirm" placeholder="Parolni takrorlang" required>
+              <div class="err" id="errConfirm">Parollar mos emas.</div>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:12px">
+            <div>
+              <label>Shahar</label>
+              <select id="city">
+                <option value="Toshkent">Toshkent</option>
+                <option value="Samarqand">Samarqand</option>
+                <option value="Buxoro">Buxoro</option>
+                <option value="Navoiy">Navoiy</option>
+                <option value="Andijon">Andijon</option>
+              </select>
+            </div>
+            <div>
+              <label>Tug'ilgan sana</label>
+              <input type="date" id="dob">
+            </div>
+          </div>
+          <div style="margin-top:12px">
+            <label style="display:flex;gap:8px;align-items:center">
+              <input type="checkbox" id="terms"> <span>Shaxsiy ma'lumotlarni qayta ishlashga roziman.</span>
+            </label>
+            <div class="err" id="errTerms">Shartlarga rozilik belgilang.</div>
+          </div>
+          <div style="margin-top:16px;display:flex;gap:10px;align-items:center">
+            <button type="submit" class="btn gold">Ro'yxatdan o'tish</button>
+            <button type="button" class="btn" id="resetReg">Tozalash</button>
+            <span class="hint">Ma'lumotlar brauzeringizda (localStorage) saqlanadi.</span>
+          </div>
+          <div class="ok" id="okMsg" style="display:none;margin-top:10px">Muvaffaqiyatli ro'yxatdan o'tdingiz! 👌</div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">Xabar yuborildi. Rahmat!</div>
+
+  <script>
+    // ===== Navbar - mobile
+    const menuBtn = document.getElementById('menuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    menuBtn?.addEventListener('click',()=>mobileMenu.classList.toggle('open'));
+
+    // ===== Year in footer
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // ===== Carousel logic
+    const slides = document.getElementById('slides');
+    const dotsBox = document.getElementById('dots');
+    const total = slides.children.length;
+    let index = 0; let timer;
+
+    function renderDots(){
+      dotsBox.innerHTML = '';
+      for(let i=0;i<total;i++){
+        const d = document.createElement('button');
+        d.className = 'dot'+(i===index?' active':'');
+        d.setAttribute('aria-label','Slayd '+(i+1));
+        d.addEventListener('click',()=>go(i));
+        dotsBox.appendChild(d);
+      }
+    }
+    function go(i){
+      index = (i+total)%total;
+      slides.style.transform = `translateX(-${index*100}%)`;
+      renderDots();
+      resetAuto();
+    }
+    function auto(){ timer = setInterval(()=>go(index+1), 3500); }
+    function resetAuto(){ clearInterval(timer); auto(); }
+    renderDots(); auto();
+
+    // ===== Registration modal
+    const regModal = document.getElementById('regModal');
+    const openReg = document.getElementById('openReg');
+    const openRegMobile = document.getElementById('openRegMobile');
+    const closeReg = document.getElementById('closeReg');
+
+    function toggleModal(show){ regModal.classList.toggle('show', !!show); regModal.setAttribute('aria-hidden', show? 'false':'true'); }
+    openReg?.addEventListener('click', (e)=>{e.preventDefault(); toggleModal(true)});
+    openRegMobile?.addEventListener('click', (e)=>{e.preventDefault(); toggleModal(true)});
+    closeReg?.addEventListener('click', ()=>toggleModal(false));
+    regModal.addEventListener('click', (e)=>{ if(e.target===regModal) toggleModal(false) });
+
+    // ===== Registration validation + store
+    const $ = (id)=>document.getElementById(id);
+    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    function show(el, cond){ el.style.display = cond? 'block':'none'; }
+
+    const regForm = $('regForm');
+    regForm.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      // Fields
+      const first = $('firstName').value.trim();
+      const last = $('lastName').value.trim();
+      const email = $('email').value.trim();
+      const phone = $('phone').value.trim();
+      const pass = $('password').value;
+      const conf = $('confirm').value;
+      const city = $('city').value;
+      const dob = $('dob').value;
+      const terms = $('terms').checked;
+
+      // Validation
+      let ok = true;
+      show($('errFirst'), !first); if(!first) ok=false;
+      show($('errLast'), !last); if(!last) ok=false;
+      show($('errEmail'), !emailRe.test(email)); if(!emailRe.test(email)) ok=false;
+      show($('errPhone'), phone.length<5); if(phone.length<5) ok=false;
+      show($('errPass'), pass.length<6); if(pass.length<6) ok=false;
+      show($('errConfirm'), pass !== conf); if(pass !== conf) ok=false;
+      show($('errTerms'), !terms); if(!terms) ok=false;
+
+      if(!ok) return;
+
+      // Save to localStorage (simple demo)
+      const users = JSON.parse(localStorage.getItem('ps_users')||'[]');
+      const exists = users.some(u=>u.email===email);
+      if(exists){
+        alert('Bu email allaqachon ro\'yxatdan o\'tgan.');
+        return;
+      }
+      users.push({first,last,email,phone,city,dob,createdAt:new Date().toISOString()});
+      localStorage.setItem('ps_users', JSON.stringify(users));
+
+      // Feedback
+      $('okMsg').style.display='block';
+      regForm.reset();
+      setTimeout(()=>{ $('okMsg').style.display='none'; toggleModal(false); }, 1200);
+    });
+
+    $('resetReg').addEventListener('click', ()=>{
+      regForm.reset();
+      ['errFirst','errLast','errEmail','errPhone','errPass','errConfirm','errTerms']
+        .forEach(id=>show($(id), false));
+    });
+
+    // ===== Contact form toast
+    const toast = $('toast');
+    $('contactForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      toast.classList.add('show');
+      setTimeout(()=>toast.classList.remove('show'), 1800);
+      e.target.reset();
+    });
+  </script>
+</body>
+</html>
